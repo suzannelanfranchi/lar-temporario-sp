@@ -2,7 +2,7 @@
 
 App mobile que conecta **quem achou um animal na rua** a **voluntários e ONGs que podem oferecer lar temporário**, na cidade de São Paulo.
 
-> **Demo navegável do protótipo:** https://SEU-USUARIO.github.io/lar-temporario-sp/
+> **Demo navegável do protótipo:** https://suzannelanfranchi.github.io/lar-temporario-sp/
 > (código em [`docs/index.html`](docs/index.html), simula o fluxo completo, incluindo chat, termo e acompanhamento)
 
 ## O problema
