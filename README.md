@@ -1,5 +1,7 @@
 🇺🇸 [Read in English](README.en.md)
 
+🇺🇸 [Read in English](README.en.md)
+
 # 🐾 Lar Temporário SP
 
 App mobile que conecta **quem achou um animal na rua** a **voluntários e ONGs que podem oferecer lar temporário**, na cidade de São Paulo.
