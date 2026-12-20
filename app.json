@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "Lar Temporário SP",
+    "slug": "lar-temporario-sp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Usamos sua localização para calcular a distância até voluntários e pedidos."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Escolha fotos do animal para o pedido de ajuda."
+        }
+      ]
+    ]
+  }
+}

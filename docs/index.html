@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lar Temporário SP</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f6f7;--card:#fff;--ink:#1b2a36;--mut:#5d6f7b;--pri:#1f7a8c;--pri-ink:#fff;--acc:#f5b82e;--line:#dbe4e8;--ok:#2e8b57;--bad:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181e;--card:#18232b;--ink:#e8eff2;--mut:#9fb0ba;--pri:#4fb3c6;--pri-ink:#082229;--line:#2a3944}}
+:root[data-theme="dark"]{--bg:#10181e;--card:#18232b;--ink:#e8eff2;--mut:#9fb0ba;--pri:#4fb3c6;--pri-ink:#082229;--line:#2a3944}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Nunito,system-ui,sans-serif;max-width:560px;margin-inline:auto;padding-bottom:84px}
+header{padding:18px 16px 8px}
+h1{font-size:1.5rem;font-weight:800;margin:0}h2{font-size:1.15rem;margin:0 0 8px;font-weight:800}
+.sub{color:var(--mut);margin:2px 0 0;font-size:.92rem}
+main{padding:8px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+label{display:block;font-weight:600;font-size:.88rem;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:70px}
+button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--pri);color:var(--pri-ink)}
+button.alt{background:transparent;color:var(--pri);border:1.5px solid var(--pri)}
+button.sm{padding:7px 12px;font-size:.88rem}
+button.full{width:100%;margin-top:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:99px;font-weight:600;font-size:.88rem}
+.chip.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.tag{font-size:.78rem;background:var(--bg);border:1px solid var(--line);padding:2px 9px;border-radius:99px;color:var(--mut)}
+.new{background:var(--acc);color:#3a2a00;border-color:var(--acc);font-weight:800}
+.km{font-weight:800;color:var(--pri)}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;max-width:560px;margin:auto;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;color:var(--mut);padding:6px 2px;font-size:.74rem;font-weight:600;border-radius:8px}
+nav button span{display:block;font-size:1.3rem;line-height:1.2}
+nav button.on{color:var(--pri);font-weight:800}
+.msg{max-width:82%;padding:9px 12px;border-radius:14px;margin:6px 0;width:fit-content}
+.me{background:var(--pri);color:var(--pri-ink);margin-left:auto}
+.them{background:var(--card);border:1px solid var(--line)}
+.sys{background:var(--acc);color:#3a2a00;font-weight:600;max-width:100%;font-size:.9rem}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:600;z-index:9}
+.back{background:none;color:var(--pri);padding:4px 0}
+</style>
+</head>
+<body>
+<header><h1>🐾 Lar Temporário SP</h1><p class="sub" id="sub"></p></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TIPOS=["Cachorro","Gato"],PORTES=["Pequeno","Médio","Grande"],SEXOS=["Macho","Fêmea"],AJUDAS=["Ração","Caminha","Papinha","Dinheiro (Pix)"];
+const NAOACEITA=["Animal doente ou ferido","Filhote","Idoso","Não castrado","Agressivo"],DUR={15:"Até 15 dias",30:"Até 30 dias",60:"Até 60 dias",0:"Até a adoção"},IDADES=["Filhote","Adulto","Idoso"],SN=["Sim","Não","Não sei"],SAUDE=["Saudável","Doente ou ferido","Não sei"];
+const S={tab:"buscar",raio:5,fp:[],fs:[],ft:[],chat:null,
+vols:[
+{id:1,nome:"Marina S.",bairro:"Pinheiros",km:2.1,tipos:["Cachorro","Gato"],portes:["Pequeno","Médio"],sexos:["Macho","Fêmea"],ajuda:["Ração","Caminha"],nota:4.9,n:12},
+{id:2,nome:"Carlos & Ana",bairro:"Vila Madalena",km:3.8,tipos:["Gato"],portes:["Pequeno"],sexos:["Macho"],ajuda:["Papinha"],nota:5,n:3},
+{id:3,nome:"ONG Patas Unidas",bairro:"Osasco - Centro",km:6.5,tipos:["Cachorro"],portes:["Médio","Grande"],sexos:["Macho","Fêmea"],ajuda:["Ração","Dinheiro (Pix)"],nota:4.7,n:41},
+{id:4,nome:"Beatriz L.",bairro:"Butantã",km:8.9,tipos:["Cachorro","Gato"],portes:["Pequeno"],sexos:["Fêmea"],ajuda:[],nota:0,n:0},
+{id:5,nome:"Rafael M.",bairro:"Lapa",km:12.4,tipos:["Cachorro"],portes:["Grande","Médio"],sexos:["Macho"],ajuda:["Ração","Caminha"],nota:4.5,n:6}],
+pedidos:[{id:1,por:"Julia R.",bairro:"Pompeia",tipo:"Gato",porte:"Pequeno",sexo:"Fêmea",desc:"Filhote encontrado embaixo de um carro. Saudável, come bem.",respostas:0}],
+msgs:{},liberado:{},
+fosters:[{id:1,vol:"Marina S.",animal:"Thor (cachorro, médio)",inicio:"02/11",ups:[{sem:1,txt:"Já está comendo bem e dormiu a noite toda."},{sem:2,txt:"Primeira visita ao vet: tudo certo, vacinado!"}],fim:false}],
+reg:null,tema:null};
+try{const r=localStorage.getItem("lt_reg");if(r)S.reg=JSON.parse(r)}catch(e){}
+const _x={1:[30,["Animal doente ou ferido"]],2:[15,["Filhote"]],3:[0,[]],4:[60,["Agressivo"]],5:[30,["Animal doente ou ferido","Filhote"]]};
+S.vols.forEach(v=>{v.dur=_x[v.id][0];v.nao=_x[v.id][1];v.disp=true;v.ong=v.id===3;v.tel=[1,3,5].includes(v.id)});
+if(S.reg)S.reg=Object.assign({nao:[],dur:30,disp:true,tipos:[],portes:[],sexos:[],ajuda:[]},S.reg);
+Object.assign(S.pedidos[0],{idade:"Filhote",saude:"Saudável",castrado:"Não sei",vacinado:"Não sei",convive:"Não sei",fotos:[]});S.fotos=[];S.sub="lista";S.chk=[];S.termo={};S.ver={tel:false,etapa:0,ong:""};S.procura=[{id:1,nome:"Bidu",tipo:"Cachorro",porte:"Pequeno",bairro:"Lapa",desc:"Caramelo, coleira azul. Sumiu ontem à noite perto da praça."},{id:2,nome:"",tipo:"Gato",porte:"Médio",bairro:"Pinheiros",desc:"Gata preta de olhos verdes, sumiu há 3 dias."}];
+const $=id=>document.getElementById(id);
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function go(t){S.tab=t;S.chat=null;render()}
+function tog(arr,v){const a=S[arr];const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);render()}
+function chips(opts,arr){return `<div class="row">${opts.map(o=>`<button class="chip ${S[arr].includes(o)?"on":""}" data-t="${arr}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`}
+function stars(v,n){return n?`⭐ ${v.toFixed(1)} (${n} avaliações)`:`<span class="tag new">Membro novo, sem avaliações</span>`}
+
+function buscar(){
+ const l=S.vols.filter(v=>v.disp&&v.km<=S.raio&&(!S.fp.length||S.fp.some(p=>v.portes.includes(p)))&&(!S.fs.length||S.fs.some(p=>v.sexos.includes(p)))&&(!S.ft.length||S.ft.some(p=>v.tipos.includes(p)))).sort((a,b)=>a.km-b.km);
+ return `<div class="card"><label for="raio">Raio de busca: <b>${S.raio} km</b></label>
+ <input type="range" id="raio" min="3" max="20" step="1" value="${S.raio}" style="padding:0">
+ <label>Tipo do animal</label>${chips(TIPOS,"ft")}
+ <label>Porte</label>${chips(PORTES,"fp")}
+ <label>Sexo</label>${chips(SEXOS,"fs")}</div>
+ ${l.length?l.map(v=>`<div class="card"><div class="row sp"><b>${esc(v.nome)}</b><span class="km">${v.km} km</span></div>
+ <div class="sub">${esc(v.bairro)} · ${stars(v.nota,v.n)}</div>
+ <div class="row" style="margin-top:6px">${v.ong?`<span class="tag" style="border-color:var(--ok);color:var(--ok);font-weight:800">🏅 ONG confirmada</span>`:""}${v.tel?`<span class="tag" style="border-color:var(--ok);color:var(--ok);font-weight:800">📱 Telefone verificado</span>`:""}</div>
+ <div class="row" style="margin-top:8px">${v.tipos.concat(v.portes,v.sexos).map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>
+ <p class="sub" style="margin:8px 0 0">${v.ajuda.length?"Aceita doação de: "+esc(v.ajuda.join(", ")):"Não precisa de ajuda no momento"}</p>
+ <p class="sub" style="margin:4px 0 0">${DUR[v.dur]}${v.nao.length?" · Não aceita: "+esc(v.nao.join(", ")):""}</p>
+ <div class="row" style="margin-top:10px"><button class="sm" data-act="chat" data-id="${v.id}">Pedir lar temporário</button><button class="sm alt" data-act="den" data-id="${v.id}">Denunciar</button></div></div>`).join("")
+ :`<div class="card empty">Nenhum voluntário cadastrado na sua região com esses filtros.<br><br><button data-act="aumentar">Aumentar o raio</button> <button class="alt" data-act="tabpedido">Publicar pedido de ajuda</button></div>`}`
+}
+function chatView(){
+ const v=S.vols.find(x=>x.id===S.chat),m=S.msgs[v.id]||[];
+ return `<button class="back" data-act="voltar">← Voltar</button><h2>${esc(v.nome)}</h2>
+ <div class="card" style="min-height:160px">${m.length?m.map(x=>`<div class="msg ${x.k}">${esc(x.t)}</div>`).join(""):`<div class="empty">Conte sobre o animal: onde foi achado, porte, sexo e estado de saúde.</div>`}
+ ${S.liberado[v.id]?`<div class="msg sys">Contato liberado: WhatsApp (11) 9XXXX-XXXX. Combinem a entrega por lá.</div>`:""}</div>
+ <div class="row"><input id="txt" placeholder="Escreva sua mensagem" style="flex:1" aria-label="Mensagem"><button data-act="enviar" data-id="${v.id}">Enviar</button></div>
+ ${S.liberado[v.id]?"":`<button class="alt full" data-act="liberar" data-id="${v.id}">Liberar meu contato</button><p class="sub">O contato e o endereço só aparecem quando os dois lados autorizam.</p>`}${S.liberado[v.id]?termoView(v):""}`
+}
+function pedidos(){return `<div class="row" style="margin-top:4px">${[["lista","Pedidos de lar"],["procura","Procura-se"],["achei","Achei um animal"]].map(x=>`<button class="chip ${S.sub===x[0]?"on":""}" data-sub="${x[0]}">${x[1]}</button>`).join("")}</div>`+(S.sub==="procura"?procura():S.sub==="achei"?achei():pedidosLista())}
+function pedidosLista(){
+ return `<div class="card"><h2>Publicar pedido de ajuda</h2><p class="sub">Voluntários da região são avisados e respondem pelo chat.</p>
+ <label for="pt">Tipo</label><select id="pt">${TIPOS.map(x=>`<option>${x}</option>`).join("")}</select>
+ <label for="pp">Porte</label><select id="pp">${PORTES.map(x=>`<option>${x}</option>`).join("")}</select>
+ <label for="ps">Sexo</label><select id="ps">${SEXOS.map(x=>`<option>${x}</option>`).join("")}</select>
+ <label for="pi">Idade</label><select id="pi">${IDADES.map(x=>`<option>${x}</option>`).join("")}</select>
+ <label for="psa">Saúde</label><select id="psa">${SAUDE.map(x=>`<option>${x}</option>`).join("")}</select>
+ <label for="pc">Castrado?</label><select id="pc">${SN.map(x=>`<option ${x==="Não sei"?"selected":""}>${x}</option>`).join("")}</select>
+ <label for="pv">Vacinado?</label><select id="pv">${SN.map(x=>`<option ${x==="Não sei"?"selected":""}>${x}</option>`).join("")}</select>
+ <label for="pco">Convive bem com outros animais?</label><select id="pco">${SN.map(x=>`<option ${x==="Não sei"?"selected":""}>${x}</option>`).join("")}</select>
+ <label for="pf">Fotos (até 3)</label><input id="pf" type="file" accept="image/*" multiple><div class="row" id="prev" style="margin-top:8px"></div>
+ <label for="pb">Bairro onde está o animal</label><input id="pb" placeholder="Ex.: Pinheiros">
+ <label for="pd">Detalhes do animal</label><textarea id="pd" placeholder="Onde foi achado, comportamento, detalhes de saúde (ex.: qual ferimento)"></textarea>
+ <button class="full" data-act="pub">Publicar pedido</button></div>
+ <h2>Pedidos abertos</h2>
+ ${S.pedidos.map(p=>`<div class="card">${(p.fotos||[]).length?`<div class="row" style="margin-bottom:8px">${p.fotos.map(u=>`<img src="${u}" alt="Foto do animal" style="width:84px;height:84px;object-fit:cover;border-radius:10px">`).join("")}</div>`:""}<div class="row sp"><b>${esc(p.tipo)} · ${esc(p.porte)} · ${esc(p.sexo)} · ${esc(p.idade||"")}</b><span class="tag">${esc(p.bairro)}</span></div><div class="row" style="margin-top:6px"><span class="tag">${esc(p.saude||"")}</span><span class="tag">Castrado: ${esc(p.castrado||"")}</span><span class="tag">Vacinado: ${esc(p.vacinado||"")}</span><span class="tag">Convive com outros: ${esc(p.convive||"")}</span></div><p style="margin:6px 0">${esc(p.desc)}</p><div class="row sp"><span class="sub">por ${esc(p.por)}</span><span class="row"><button class="sm" data-act="ajudar" data-id="${p.id}">Posso ajudar</button>${waBtn(`🐾 Lar temporário em ${p.bairro}: ${p.tipo} ${p.porte}, ${p.sexo}${p.idade?", "+p.idade:""}. ${p.desc} Ajude pelo app Lar Temporário SP.`)}</span></div></div>`).join("")}`
+}
+function acompanhar(){
+ return `<h2>Lares temporários em andamento</h2>`+S.fosters.map(f=>`<div class="card"><div class="row sp"><b>${esc(f.animal)}</b><span class="tag">${f.fim?"Encerrado":"Em lar temporário"}</span></div>
+ <p class="sub">Com ${esc(f.vol)} desde ${esc(f.inicio)}</p>
+ ${f.ups.map(u=>`<div class="msg them" style="max-width:100%"><b>Semana ${u.sem}:</b> ${esc(u.txt)}</div>`).join("")}
+ ${f.fim?`<p class="sub">Avaliação enviada. Obrigado!</p>`:`<label for="up${f.id}">Atualização da semana ${f.ups.length+1}</label><textarea id="up${f.id}" placeholder="Como o animal está?"></textarea>
+ <div class="row" style="margin-top:10px"><button class="sm" data-act="up" data-id="${f.id}">Postar atualização</button><button class="sm alt" data-act="fim" data-id="${f.id}">Encerrar e avaliar</button></div>`}</div>`).join("")
+ +`<p class="sub">Lembrete automático enviado se a atualização semanal atrasar.</p>`
+}
+function cadastro(){
+ const r=S.reg;
+ if(r)return `<div class="card"><h2>Seu cadastro de voluntário</h2><p><b>${esc(r.nome)}</b> · ${esc(r.bairro)}</p><p class="sub">Aceita: ${esc(r.tipos.join(", ")||"-")} · ${esc(r.portes.join(", ")||"-")}<br>Tempo: ${DUR[r.dur]} · Não aceita: ${esc(r.nao.join(", ")||"nada")}<br>Status: ${r.disp?"Disponível":"Pausado"}<br>Doações: ${esc(r.ajuda.join(", ")||"nenhuma")}${r.pix?"<br>Pix: "+esc(r.pix):""}</p><span class="tag new">Membro novo, sem avaliações</span><br><button class="alt full" data-act="editreg">Editar cadastro</button></div>`;
+ S.rt=S.rt||{tipos:[],portes:[],sexos:[],ajuda:[],nao:[],dur:30,disp:true};
+ const c=(k,o)=>`<div class="row">${o.map(x=>`<button class="chip ${S.rt[k].includes(x)?"on":""}" data-rt="${k}" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
+ return `<div class="card"><h2>Quero ser lar temporário</h2>
+ <label for="rn">Nome (ou nome da ONG)</label><input id="rn" value="${esc((S.draft||{}).rn||"")}"><label for="rb">Bairro (o endereço só é liberado por você)</label><input id="rb" placeholder="Ex.: Butantã" value="${esc((S.draft||{}).rb||"")}">
+ <label>Tipos de animal</label>${c("tipos",TIPOS)}<label>Portes</label>${c("portes",PORTES)}<label>Sexo</label>${c("sexos",SEXOS)}
+ <label>Posso ficar com o animal por</label><div class="row">${[15,30,60,0].map(k=>`<button class="chip ${S.rt.dur===k?"on":""}" data-rt="dur" data-v="${k}">${DUR[k]}</button>`).join("")}</div>
+ <label>Não aceito</label>${c("nao",NAOACEITA)}
+ <label>Disponibilidade</label><div class="row"><button class="chip ${S.rt.disp?"on":""}" data-rt="disp">${S.rt.disp?"Disponível agora":"Pausado (não apareço nas buscas)"}</button></div>
+ <label>Aceito doação de</label>${c("ajuda",AJUDAS)}
+ <label for="rx">Chave Pix (opcional)</label><input id="rx" value="${esc((S.draft||{}).rx||"")}"><button class="full" data-act="reg">Salvar cadastro</button></div>`
+}
+const wa=t=>"https://wa.me/?text="+encodeURIComponent(t);
+const waBtn=t=>`<a href="${wa(t)}" target="_blank" rel="noopener" style="background:var(--ok);color:#fff;padding:7px 12px;border-radius:10px;font-weight:800;font-size:.88rem;text-decoration:none">Compartilhar no WhatsApp</a>`;
+const CHK=["Verifiquei se tem plaquinha ou coleira com telefone","Levei a uma clínica veterinária para checar microchip","Perguntei a vizinhos e comerciantes da região","Conferi a lista Procura-se do app","Tirei fotos claras e anotei onde achei o animal","Vi se ele precisa de atendimento urgente"];
+const TERMO=["O lar temporário tem prazo determinado e não é adoção.","Quem pediu ajuda e o voluntário combinam pelo chat quem cobre ração e despesas veterinárias.","O voluntário cuida bem do animal e posta uma atualização por semana.","O animal não pode ser vendido, doado ou repassado a terceiros sem avisar quem o entregou.","Se houver problema, qualquer lado pode pedir a devolução de forma combinada."];
+function termoView(v){const t=S.termo[v.id]||{};return `<div class="card" style="margin-top:14px"><h2>Termo de compromisso</h2><ul style="padding-left:18px;margin:6px 0">${TERMO.map(x=>`<li>${x}</li>`).join("")}</ul>${t.ok?`<p class="sub"><b>✅ Aceito pelos dois lados.</b> O lar temporário já aparece em Acompanhar.</p>`:`<button class="full" data-act="termo" data-id="${v.id}">Li e aceito o termo</button>`}</div>`}
+function achei(){const n=S.chk.length;return `<div class="card"><h2>Achei um animal</h2><p class="sub">Antes de buscar lar, confirme que ele não tem dono.</p>${CHK.map((x,i)=>`<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input type="checkbox" style="width:auto;margin-top:4px" data-chk="${i}" ${S.chk.includes(i)?"checked":""}>${x}</label>`).join("")}<p class="sub" style="margin-top:10px">${n}/${CHK.length} passos concluídos${n<CHK.length?". Recomendamos concluir todos.":""}</p><div class="row" style="margin-top:8px"><button class="alt" data-sub="procura">Ver Procura-se</button><button data-act="chkpub">Publicar pedido de lar</button></div></div>`}
+function procura(){return `<div class="card"><h2>Procura-se</h2><p class="sub">Perdeu seu animal? Publique aqui. Quem achou um bicho confere esta lista antes de buscar lar.</p><label for="qn">Nome do animal</label><input id="qn"><label for="qt">Tipo</label><select id="qt">${TIPOS.map(x=>`<option>${x}</option>`).join("")}</select><label for="qp">Porte</label><select id="qp">${PORTES.map(x=>`<option>${x}</option>`).join("")}</select><label for="qb">Bairro onde sumiu</label><input id="qb"><label for="qd">Detalhes (cor, coleira, quando sumiu)</label><textarea id="qd"></textarea><button class="full" data-act="qpub">Publicar Procura-se</button></div><h2>Animais procurados</h2>${S.procura.map(q=>`<div class="card"><div class="row sp"><b>${esc(q.nome||"Sem nome")} · ${esc(q.tipo)} · ${esc(q.porte)}</b><span class="tag">${esc(q.bairro)}</span></div><p style="margin:6px 0">${esc(q.desc)}</p><div class="row"><button class="sm" data-act="vi" data-id="${q.id}">Eu vi este animal</button>${waBtn(`🔎 PROCURA-SE ${q.nome||"animal"} (${q.tipo} ${q.porte}) em ${q.bairro}. ${q.desc}`)}</div></div>`).join("")}`}
+function verif(){const v=S.ver;return `<div class="card"><h2>Selos de confiança</h2><p><b>📱 Telefone:</b> ${v.tel?"✔ verificado":"não verificado"}</p>${v.tel?"":v.etapa===1?`<label for="vc">Código enviado por SMS (teste: 123456)</label><input id="vc" inputmode="numeric" maxlength="6"><button class="full" data-act="vcod">Confirmar código</button>`:`<label for="vt">Telefone com DDD</label><input id="vt" type="tel" placeholder="(11) 90000-0000"><button class="full alt" data-act="venv">Enviar código por SMS</button>`}<p style="margin-top:14px"><b>🏅 ONG confirmada:</b> ${v.ong==="ok"?"✔ selo ativo":v.ong==="analise"?"em análise (até 3 dias úteis)":"não solicitado"}</p>${v.ong?"":`<p class="sub">Para ONGs e grupos de protetores: envie CNPJ ou comprovante de atuação e a equipe confirma.</p><button class="alt full" data-act="vong">Solicitar selo de ONG</button>`}</div>`}
+const TABS=[["buscar","🔍","Buscar"],["pedidos","🆘","Pedidos"],["acomp","📅","Acompanhar"],["cadastro","🏠","Cadastro"]];
+function render(){
+ $("sub").textContent="Conectando quem achou um bicho a quem pode abrigar";
+ $("nav").innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?"on":""}" data-tab="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join("");
+ $("app").innerHTML=S.chat?chatView():S.tab==="buscar"?buscar():S.tab==="pedidos"?pedidos():S.tab==="acomp"?acompanhar():cadastro()+verif();
+}
+document.addEventListener("change",e=>{if(e.target.dataset.chk!==undefined){const i=+e.target.dataset.chk;S.chk=S.chk.includes(i)?S.chk.filter(x=>x!==i):[...S.chk,i];render();return}
+if(e.target.id!=="pf")return;S.fotos=[];[...e.target.files].slice(0,3).forEach(f=>{const r=new FileReader();r.onload=()=>{S.fotos.push(r.result);$("prev").innerHTML=S.fotos.map(u=>`<img src="${u}" alt="Foto do animal" style="width:72px;height:72px;object-fit:cover;border-radius:10px">`).join("")};r.readAsDataURL(f)})});
+document.addEventListener("input",e=>{if(e.target.id==="raio"){S.raio=+e.target.value;const p=document.querySelector("label[for=raio] b");p.textContent=S.raio+" km";clearTimeout(S.rt2);S.rt2=setTimeout(render,250)}});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.tab)return go(d.tab);
+ if(d.sub){S.sub=d.sub;return render()}
+ if(d.t)return tog(d.t,d.v);
+ if(d.rt){S.draft={rn:($("rn")||{}).value||"",rb:($("rb")||{}).value||"",rx:($("rx")||{}).value||""}}
+ if(d.rt==="dur"){S.rt.dur=+d.v;return render()}
+ if(d.rt==="disp"){S.rt.disp=!S.rt.disp;return render()}
+ if(d.rt){const a=S.rt[d.rt],i=a.indexOf(d.v);i<0?a.push(d.v):a.splice(i,1);return render()}
+ const id=+d.id,v=id&&S.vols.find(x=>x.id===id);
+ switch(d.act){
+ case"chat":S.chat=id;render();break;
+ case"voltar":S.chat=null;render();break;
+ case"den":toast("Denúncia enviada para análise");break;
+ case"aumentar":S.raio=20;render();break;
+ case"tabpedido":go("pedidos");break;
+ case"enviar":{const i=$("txt"),t=i.value.trim();if(!t)return;(S.msgs[id]=S.msgs[id]||[]).push({k:"me",t});
+  setTimeout(()=>{S.msgs[id].push({k:"them",t:"Oi! Posso sim ajudar. Me conta mais sobre ele."});if(S.chat===id)render()},900);render();break}
+ case"liberar":S.liberado[id]=true;toast("Contato liberado");render();break;
+ case"pub":{const x={id:Date.now(),por:"Você",tipo:$("pt").value,porte:$("pp").value,sexo:$("ps").value,idade:$("pi").value,saude:$("psa").value,castrado:$("pc").value,vacinado:$("pv").value,convive:$("pco").value,fotos:S.fotos||[],bairro:$("pb").value.trim(),desc:$("pd").value.trim(),respostas:0};
+  if(!x.bairro||!x.desc)return toast("Preencha bairro e situação do animal");S.pedidos.unshift(x);S.fotos=[];toast("Pedido publicado");render();break}
+ case"ajudar":toast("Aviso enviado ao autor do pedido");break;
+ case"up":{const f=S.fosters.find(x=>x.id===id),t=$("up"+id).value.trim();if(!t)return toast("Escreva a atualização");f.ups.push({sem:f.ups.length+1,txt:t});toast("Atualização postada");render();break}
+ case"fim":{const f=S.fosters.find(x=>x.id===id);f.fim=true;toast("Lar temporário encerrado. Avaliação registrada");render();break}
+ case"reg":{const nome=$("rn").value.trim(),bairro=$("rb").value.trim();if(!nome||!bairro)return toast("Preencha nome e bairro");
+  S.reg={nome,bairro,pix:$("rx").value.trim(),...S.rt};try{localStorage.setItem("lt_reg",JSON.stringify(S.reg))}catch(x){}toast("Cadastro salvo");render();break}
+ case"termo":{S.termo[id]={ok:true};S.fosters.push({id:Date.now(),vol:v.nome,animal:"Animal do pedido",inicio:new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}),ups:[],fim:false});toast("Termo aceito pelos dois lados");render();break}
+ case"vi":toast("Aviso enviado ao dono pelo chat");break;
+ case"qpub":{const q={id:Date.now(),nome:$("qn").value.trim(),tipo:$("qt").value,porte:$("qp").value,bairro:$("qb").value.trim(),desc:$("qd").value.trim()};if(!q.bairro||!q.desc)return toast("Preencha bairro e detalhes");S.procura.unshift(q);toast("Procura-se publicado");render();break}
+ case"chkpub":S.sub="lista";render();break;
+ case"venv":{const n=($("vt").value||"").replace(/\D/g,"");if(n.length<10)return toast("Informe o telefone com DDD");S.ver.etapa=1;toast("Código enviado por SMS");render();break}
+ case"vcod":if($("vc").value.trim()==="123456"){S.ver.tel=true;toast("Telefone verificado")}else toast("Código incorreto");render();break;
+ case"vong":S.ver.ong="analise";toast("Solicitação enviada para análise");render();break;
+ case"editreg":S.draft={rn:S.reg.nome,rb:S.reg.bairro,rx:S.reg.pix||""};S.rt={tipos:S.reg.tipos,portes:S.reg.portes,sexos:S.reg.sexos,ajuda:S.reg.ajuda,nao:S.reg.nao||[],dur:S.reg.dur??30,disp:S.reg.disp!==false};S.reg=null;render();break}
+});
+render();
+</script>
+</body>
+</html>
